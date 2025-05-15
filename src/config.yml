@@ -1,0 +1,17 @@
+opencti:
+  url: 'http://opencti:8080'
+  token: 'ChangeMe'
+
+connector:
+  id: 'silentpush'
+  type: 'INTERNAL_ENRICHMENT'
+  name: 'Silent Push - Enrichment'
+  scope: 'Indicator,IPv4-Addr,IPv6-Addr,Domain-Name,Hostname,URL'
+  log_level: 'debug'
+  auto: false # Enable/disable auto-enrichment of observables
+
+silentpush:
+  api_uri: 'https://app.silentpush.com/api/v1/merge-api/'
+  api_key: ''
+  api_verify_cert: true
+  max_tlp: "TLP:AMBER" # Available values: TLP:CLEAR, TLP:WHITE, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT, TLP:RED

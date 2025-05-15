@@ -1,0 +1,32 @@
+services:
+  connector-template:
+    image: opencti/connector-template:6.5.3
+    environment:
+      # Connector's generic execution parameters
+      - OPENCTI_URL=http://opencti:8080
+      - OPENCTI_TOKEN=${OPENCTI_ADMIN_TOKEN}
+      # Connector's definition parameters REQUIRED
+      - CONNECTOR_ID=silentpush
+      - CONNECTOR_NAME=SilentPush
+      - CONNECTOR_SCOPE=enrichment
+      - CONNECTOR_LOG_LEVEL=debug
+      - CONNECTOR_AUTO=false
+
+      # Connector's custom execution parameters
+      - CONNECTOR_TEMPLATE_API_BASE_URL=CHANGEME
+      - CONNECTOR_TEMPLATE_API_KEY=CHANGEME
+      - CONNECTOR_MAX_TLP=TLP:CLEAR # Available values: TLP:CLEAR, TLP:WHITE, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT, TLP:RED
+
+      # Add proxy parameters below if needed
+      # - HTTP_PROXY=CHANGEME
+      # - HTTPS_PROXY=CHANGEME
+      # - NO_PROXY=CHANGEME
+    restart: always
+    network_mode: "host"
+#    networks:
+#      - external
+
+#networks:
+# default:
+#   external: true
+#   name: external
