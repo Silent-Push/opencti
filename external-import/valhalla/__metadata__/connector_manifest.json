@@ -1,0 +1,26 @@
+{
+  "title": "Valhalla",
+  "slug": "valhalla",
+  "description": "The Valhalla connector imports YARA rules from the Nextron Systems Valhalla API into OpenCTI as STIX 2.1 indicators. Valhalla provides a curated feed of high-quality YARA rules for detecting malware, APT tooling, and other threats. The connector creates indicator objects with YARA pattern type, enabling correlation with malware and threat actor entities in OpenCTI.",
+  "short_description": "Imports curated YARA detection rules from the Nextron Systems Valhalla API into OpenCTI as STIX 2.1 indicators.",
+  "logo": "external-import/valhalla/__metadata__/logo.png",
+  "use_cases": [
+    "Detection & Response Enablement"
+  ],
+  "solution_categories": [
+    "Threat Intelligence Feed"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=5.5.4",
+  "subscription_link": "https://www.nextron-systems.com/valhalla/",
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/valhalla",
+  "manager_supported": true,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-valhalla",
+  "container_type": "EXTERNAL_IMPORT"
+}

@@ -1,0 +1,9 @@
+**/logs
+**/*.gql
+**/venv
+**/.venv
+**/__pycache__
+**/build
+**/*.egg-info
+**/config.yml
+uv.lock

@@ -1,0 +1,26 @@
+{
+  "title": "Akamai Stream Connector",
+  "slug": "akamai-stream",
+  "description": "The Akamai Stream connector synchronizes IPv4 STIX Indicators from OpenCTI to an Akamai Client List. It listens to the OpenCTI live stream and automatically adds or removes IP indicators in the configured Akamai Client List, enabling near real-time enforcement of threat intelligence data.",
+  "short_description": "Akamai Stream connector synchronizes OpenCTI IPv4 indicators with an Akamai Client List via stream.",
+  "logo": "stream/akamai/__metadata__/logo.png",
+  "use_cases": [
+    "Detection & Response Enablement"
+  ],
+  "solution_categories": [
+    "Network Security"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": false,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 80,
+  "support_version": ">= 6.7.0",
+  "subscription_link": "https://www.akamai.com/",
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/stream/akamai",
+  "manager_supported": true,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-akamai",
+  "container_type": "STREAM"
+}

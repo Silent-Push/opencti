@@ -1,0 +1,9 @@
+opencti:
+  url: 'ChangeMe'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  name: 'ExportFileTxt'
+  scope: 'text/plain'
+  # log_level: 'error'

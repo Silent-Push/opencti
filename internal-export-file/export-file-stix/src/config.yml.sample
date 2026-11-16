@@ -1,0 +1,9 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  name: 'ExportFileStix'
+  scope: 'application/vnd.oasis.stix+json'
+  # log_level: 'error'

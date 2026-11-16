@@ -1,0 +1,26 @@
+{
+  "title": "Shadowserver",
+  "slug": "shadowserver",
+  "description": "The Shadowserver connector uses the Shadowserver Foundation's reports API to import internet scanning and threat data into OpenCTI. It downloads available reports, creates STIX Artifact objects from the original files, and generates STIX Notes with markdown renditions of each finding linked to Reports and Case Incidents. On the initial run, the connector imports the last 30 days of reports; subsequent runs fetch the last 3 days incrementally.",
+  "short_description": "Imports Shadowserver internet scanning reports into OpenCTI as STIX Artifacts, Reports, and Case Incidents, with findings converted to STIX Notes.",
+  "logo": "external-import/shadowserver/__metadata__/logo.png",
+  "use_cases": [
+    "Adversary & Campaign Insights"
+  ],
+  "solution_categories": [
+    "Threat Intelligence Feed"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": "2025-04-30",
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=6.2.0",
+  "subscription_link": "https://www.shadowserver.org",
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/shadowserver",
+  "manager_supported": true,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-shadowserver",
+  "container_type": "EXTERNAL_IMPORT"
+}

@@ -1,0 +1,397 @@
+name: Build Connector Image
+description: Build and push a single connector's Docker image (Alpine, UBI9, optional FIPS)
+
+inputs:
+  connector_path:
+    description: "Path to the connector directory (e.g. external-import/mitre)"
+    required: true
+  connector_name:
+    description: "Connector name (e.g. mitre)"
+    required: true
+  fips:
+    description: "Whether to also build a FIPS image ('true' or 'false')"
+    required: false
+    default: "false"
+  image_tags:
+    description: "Comma-separated image tags (e.g. 'rolling' or '7.260529.0,latest')"
+    required: true
+  build_mode:
+    description: "Build mode: rolling, prerelease, or release"
+    required: true
+  platforms:
+    description: "Target platform for docker buildx (single platform per job for native builds)"
+    required: false
+    default: "linux/amd64"
+  tag_suffix:
+    description: "Suffix to append to image tags (e.g. '-amd64', '-arm64') for per-platform tagging before manifest merge"
+    required: false
+    default: ""
+  push:
+    description: "Whether to push images"
+    required: false
+    default: "true"
+  digests_dir:
+    description: "Directory to write image digests for manifest merge (one file per image)"
+    required: false
+    default: "/tmp/digests"
+  dockerfile:
+    description: "Override Dockerfile path. Defaults to {connector_path}/Dockerfile when empty."
+    required: false
+    default: ""
+  variant:
+    description: "Build variant (e.g. 'ubi9'). Affects OCI labels and auto-generates build-args for shared Dockerfiles."
+    required: false
+    default: ""
+  sdk_ref:
+    description: "Git ref to pin connectors-sdk to. When empty, no pinning is performed (only release-connector sets this)."
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve RELEASE_REF
+      if: inputs.build_mode != 'release'
+      id: release-ref
+      shell: bash
+      run: |
+        PR_BASE_REF="${{ github.base_ref }}"
+
+        # Ensure candidate remote refs/history exist locally (actions/checkout may only fetch the current ref)
+        if git rev-parse --is-shallow-repository 2>/dev/null | grep -q true; then
+          git fetch --unshallow --quiet origin || true
+        fi
+        git fetch --prune --no-tags --quiet origin \
+          "+refs/heads/master:refs/remotes/origin/master" \
+          "+refs/heads/release/6.9.x:refs/remotes/origin/release/6.9.x" \
+          "+refs/heads/lts/*:refs/remotes/origin/lts/*" || true
+
+        if [ -n "${PR_BASE_REF:-}" ]; then
+          case "${PR_BASE_REF}" in
+            master|release/6.9.x|lts/*)
+              RESOLVED_RELEASE_REF="${PR_BASE_REF}"
+              ;;
+            *)
+              RESOLVED_RELEASE_REF="$(bash ./shared/tools/ci/detect-base-branch.sh origin)"
+              ;;
+          esac
+        else
+          RESOLVED_RELEASE_REF="$(bash ./shared/tools/ci/detect-base-branch.sh origin)"
+        fi
+        echo "release_ref=$RESOLVED_RELEASE_REF" >> "$GITHUB_OUTPUT"
+        echo "📌 RELEASE_REF: $RESOLVED_RELEASE_REF"
+
+    - name: Rewrite pycti and connectors-sdk dependencies
+      if: inputs.build_mode != 'release'
+      shell: bash
+      run: |
+        set -euo pipefail
+        CONNECTOR_DIR="${{ inputs.connector_path }}"
+        BUILD_MODE="${{ inputs.build_mode }}"
+        RELEASE_REF="${{ steps.release-ref.outputs.release_ref }}"
+        BRANCH="${{ github.ref_name }}"
+
+        cd "$CONNECTOR_DIR"
+
+        if [ "$BUILD_MODE" = "prerelease" ]; then
+          GIT_REF="$BRANCH"
+        else
+          GIT_REF="$RELEASE_REF"
+        fi
+
+        PYCTI_GIT="pycti @ git+https://github.com/OpenCTI-Platform/opencti.git@${GIT_REF}#subdirectory=client-python"
+        SDK_GIT="connectors-sdk @ git+https://github.com/OpenCTI-Platform/connectors.git@${GIT_REF}#subdirectory=connectors-sdk"
+
+        echo "🔄 Rewriting pycti/connectors-sdk → git refs (${GIT_REF})"
+
+        find . -name requirements.txt -exec sed -i "s|^pycti==.*$|${PYCTI_GIT}|" {} \;
+        find . -name pyproject.toml -exec sed -i "s|pycti==.*$|${PYCTI_GIT}\",|" {} \;
+        find . -name requirements.txt -exec sed -i "s|^connectors-sdk.*$|${SDK_GIT}|" {} \;
+        find . -name pyproject.toml -exec sed -i "s|connectors-sdk.*$|${SDK_GIT}\",|" {} \;
+
+        echo "✅ Dependency rewrite complete"
+        if [ -f src/requirements.txt ]; then
+          echo "--- src/requirements.txt ---"
+          grep -E 'pycti|connectors-sdk' src/requirements.txt || echo "(no matches)"
+        fi
+
+    - name: Pin connectors-sdk for release
+      # Only pins when a ref is explicitly provided by the caller (release-connector).
+      # Other release-mode builds (e.g. build-all-connectors) leave sdk_ref empty
+      # and are intentionally not pinned.
+      if: inputs.sdk_ref != ''
+      shell: bash
+      run: |
+        set -euo pipefail
+        CONNECTOR_DIR="${{ inputs.connector_path }}"
+        SDK_REF="${{ inputs.sdk_ref }}"
+
+        SDK_GIT="connectors-sdk @ git+https://github.com/OpenCTI-Platform/connectors.git@${SDK_REF}#subdirectory=connectors-sdk"
+
+        cd "$CONNECTOR_DIR"
+        echo "🔒 Pinning connectors-sdk → ${SDK_REF} (release build)"
+
+        find . \( -name requirements.txt -o -name pyproject.toml \) -exec \
+          sed -i -E "s|connectors-sdk @ git\+https://github\.com/OpenCTI-Platform/connectors\.git@[^#]+#subdirectory=connectors-sdk|${SDK_GIT}|g" {} +
+
+        echo "✅ connectors-sdk pinned"
+        if [ -f src/requirements.txt ]; then
+          echo "--- src/requirements.txt ---"
+          grep -E 'connectors-sdk' src/requirements.txt || echo "(no connectors-sdk ref)"
+        fi
+
+    - name: Write connector version stamp
+      # Exposes the connector version to the running process: pycti reads this file
+      # at startup and reports it to the platform. A container cannot otherwise know
+      # its own image tag (OCI labels are unreadable without the Docker socket).
+      #
+      # The file rides the `COPY src ...` that every Dockerfile already performs
+      # (or, for packaged connectors, travels inside the installed package), so no
+      # connector source file needs to change. The name is flat and dot-prefixed on
+      # purpose: `src/__metadata__/` would be caught by the 73 .dockerignore files
+      # that exclude `**/__metadata__`.
+      #
+      # /!\ STABLE FIELDS ONLY. This lands in `src/`, which is copied BEFORE
+      # `pip install`. A value changing per commit (SHA, timestamp, run id) would
+      # invalidate the layer cache for every connector on each push to master.
+      # Volatile data belongs in an OCI label (see "Compute OCI labels").
+      shell: bash
+      run: |
+        set -euo pipefail
+        CONNECTOR_PATH="${{ inputs.connector_path }}"
+        BUILD_MODE="${{ inputs.build_mode }}"
+        VARIANT="${{ inputs.variant }}"
+
+        # Where the stamp must land so the running process can reach it. pycti
+        # walks up from the launched script's directory, so the target depends on
+        # how the connector is started:
+        #   - packaged connectors (a top-level package with __main__.py, started
+        #     with `python -m <pkg>`): inside the package, shipped to
+        #     site-packages via [tool.setuptools.package-data]
+        #   - standard connectors: src/, carried by the `COPY src ...` that every
+        #     Dockerfile already performs
+        # `find` is used rather than a glob so this behaves the same in bash, zsh
+        # and sh — zsh aborts on a glob that matches nothing. `|| true` keeps the
+        # pipeline from tripping `set -o pipefail` when nothing matches, which is
+        # the common case (only packaged connectors have such a package).
+        STAMP_DIR="$(find "$CONNECTOR_PATH" -mindepth 2 -maxdepth 2 \
+                       -name '__main__.py' 2>/dev/null \
+                     | grep -v '/src/__main__\.py$' \
+                     | head -1 \
+                     | sed 's|/__main__\.py$||' || true)"
+        if [ -z "$STAMP_DIR" ] && [ -d "${CONNECTOR_PATH}/src" ]; then
+          STAMP_DIR="${CONNECTOR_PATH}/src"
+        fi
+
+        # First meaningful tag wins. Variant suffixes (e.g. "7.1.0-ubi9") are
+        # stripped so the reported version does not depend on the base image.
+        TAGS="$(printf '%s' "${{ inputs.image_tags }}" | tr ',' '\n' | xargs -n1)"
+        if [ -n "$VARIANT" ]; then
+          TAGS="$(printf '%s\n' "$TAGS" | sed "s/-${VARIANT}\$//")"
+        fi
+        VERSION="$(printf '%s\n' "$TAGS" | grep -vx 'latest' | head -1 || true)"
+        VERSION="${VERSION:-$BUILD_MODE}"
+
+        MANIFEST="${CONNECTOR_PATH}/__metadata__/connector_manifest.json"
+        SLUG="$(jq -r '.slug // empty' "$MANIFEST" 2>/dev/null || true)"
+
+        # The connector root always gets a stamp. Connectors whose code directory
+        # does not survive into the final image — no src/ at all, or a src/ that
+        # `pip install` consumes and then deletes — pick it up with an optional
+        # copy next to their entry script. It is inert for every other connector,
+        # since no Dockerfile copies the whole build context.
+        write_stamp() {
+          jq -nc --arg v "$VERSION" \
+                 --arg s "${SLUG:-${{ inputs.connector_name }}}" \
+                 --arg m "$BUILD_MODE" \
+                 '{version: $v, slug: $s, build_mode: $m}' > "$1"
+          echo "🏷️ $1: $(cat "$1")"
+        }
+
+        write_stamp "${CONNECTOR_PATH}/.connector_version.json"
+
+        if [ -n "$STAMP_DIR" ]; then
+          write_stamp "${STAMP_DIR}/.connector_version.json"
+        fi
+
+    - name: Resolve Dockerfile and build args
+      id: resolve
+      shell: bash
+      run: |
+        CONNECTOR_PATH="${{ inputs.connector_path }}"
+        VARIANT="${{ inputs.variant }}"
+        DOCKERFILE="${{ inputs.dockerfile }}"
+
+        # Dockerfile: use override or default to connector's own Dockerfile
+        if [ -z "$DOCKERFILE" ]; then
+          DOCKERFILE="${CONNECTOR_PATH}/Dockerfile"
+        fi
+        echo "dockerfile=$DOCKERFILE" >> "$GITHUB_OUTPUT"
+
+        # Build args: auto-generate for shared Dockerfiles (e.g. UBI9)
+        BUILD_ARGS=""
+        if [ -n "$VARIANT" ]; then
+          TOP_DIR=$(echo "$CONNECTOR_PATH" | cut -d/ -f1)
+          CONNECTOR_TYPE=$(echo "$TOP_DIR" | tr '[:lower:]-' '[:upper:]_')
+          BUILD_ARGS="CONNECTOR_TYPE=${CONNECTOR_TYPE}"
+
+          # Read per-connector .build.env overrides
+          ENV_FILE="${CONNECTOR_PATH}/.build.env"
+          if [ -f "$ENV_FILE" ]; then
+            while IFS='=' read -r key val || [ -n "$key" ]; do
+              [[ -z "$key" || "$key" == \#* ]] && continue
+              val="${val#\"}"
+              val="${val%\"}"
+              BUILD_ARGS="$(printf '%s\n%s=%s' "$BUILD_ARGS" "$key" "$val")"
+            done < "$ENV_FILE"
+          fi
+        fi
+
+        {
+          echo "build_args<<EOF"
+          echo "$BUILD_ARGS"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+        echo "📦 Dockerfile: $DOCKERFILE | variant: ${VARIANT:-alpine}"
+
+    - name: Compute Docker tags
+      id: docker-tags
+      shell: bash
+      run: |
+        IMAGE_TAGS="${{ inputs.image_tags }}"
+        CONNECTOR_NAME="${{ inputs.connector_name }}"
+        TAG_SUFFIX="${{ inputs.tag_suffix }}"
+        REPO="opencti"
+
+        TAGS=""
+        IFS=',' read -ra TAG_ARRAY <<< "$IMAGE_TAGS"
+        for tag in "${TAG_ARRAY[@]}"; do
+          tag=$(echo "$tag" | xargs)
+          if [ -n "$TAGS" ]; then
+            TAGS="${TAGS}"$'\n'
+          fi
+          TAGS="${TAGS}${REPO}/connector-${CONNECTOR_NAME}:${tag}${TAG_SUFFIX}"$'\n'
+          TAGS="${TAGS}ghcr.io/opencti-platform/${REPO}/connector-${CONNECTOR_NAME}:${tag}${TAG_SUFFIX}"
+        done
+
+        {
+          echo "tags<<EOF"
+          echo "$TAGS"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Compute OCI labels
+      id: oci-labels
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+      with:
+        images: |
+          opencti/connector-${{ inputs.connector_name }}
+          ghcr.io/opencti-platform/opencti/connector-${{ inputs.connector_name }}
+        labels: |
+          org.opencontainers.image.vendor=Filigran
+          io.opencti.connector.path=${{ inputs.connector_path }}
+          io.opencti.build.mode=${{ inputs.build_mode }}
+          io.opencti.build.variant=${{ inputs.variant || 'default' }}
+          io.opencti.build.run_id=${{ github.run_id }}
+          io.opencti.build.run_url=https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    - name: Build and push (with retry)
+      id: build
+      shell: bash
+      env:
+        CONTEXT: ${{ inputs.connector_path }}
+        DOCKERFILE: ${{ steps.resolve.outputs.dockerfile }}
+        BUILD_ARGS: ${{ steps.resolve.outputs.build_args }}
+        PLATFORMS: ${{ inputs.platforms }}
+        PUSH: ${{ inputs.push }}
+        PULL: "true"
+        TAGS: ${{ steps.docker-tags.outputs.tags }}
+        LABELS: ${{ steps.oci-labels.outputs.labels }}
+        DIGEST_OUT: ${{ runner.temp }}/digest-${{ inputs.connector_name }}
+      run: |
+        bash "${{ github.action_path }}/../../scripts/buildx_with_retry.sh"
+
+    - name: Export digest
+      if: inputs.push == 'true'
+      shell: bash
+      run: |
+        mkdir -p "${{ inputs.digests_dir }}"
+        DIGEST="$(cat "${{ runner.temp }}/digest-${{ inputs.connector_name }}")"
+        echo "$DIGEST" > "${{ inputs.digests_dir }}/${{ inputs.connector_name }}"
+        echo "📋 Digest: $DIGEST"
+
+    - name: Compute FIPS Docker tags
+      if: inputs.fips == 'true' && inputs.platforms == 'linux/amd64'
+      id: fips-tags
+      shell: bash
+      run: |
+        IMAGE_TAGS="${{ inputs.image_tags }}"
+        CONNECTOR_NAME="${{ inputs.connector_name }}"
+        REPO="opencti"
+
+        TAGS=""
+        IFS=',' read -ra TAG_ARRAY <<< "$IMAGE_TAGS"
+        for tag in "${TAG_ARRAY[@]}"; do
+          tag=$(echo "$tag" | xargs)
+          if [ -n "$TAGS" ]; then
+            TAGS="${TAGS}"$'\n'
+          fi
+          TAGS="${TAGS}${REPO}/connector-${CONNECTOR_NAME}:${tag}-fips"$'\n'
+          TAGS="${TAGS}ghcr.io/opencti-platform/${REPO}/connector-${CONNECTOR_NAME}:${tag}-fips"
+        done
+
+        {
+          echo "tags<<EOF"
+          echo "$TAGS"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Compute FIPS OCI labels
+      if: inputs.fips == 'true' && inputs.platforms == 'linux/amd64'
+      id: fips-oci-labels
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+      with:
+        images: |
+          opencti/connector-${{ inputs.connector_name }}
+          ghcr.io/opencti-platform/opencti/connector-${{ inputs.connector_name }}
+        labels: |
+          org.opencontainers.image.vendor=Filigran
+          io.opencti.connector.path=${{ inputs.connector_path }}
+          io.opencti.build.mode=${{ inputs.build_mode }}
+          io.opencti.build.variant=fips
+          io.opencti.build.sha=${{ github.sha }}
+          io.opencti.build.run_id=${{ github.run_id }}
+          io.opencti.build.run_url=https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    - name: Build and push FIPS image (with retry)
+      if: inputs.fips == 'true' && inputs.platforms == 'linux/amd64'
+      id: build-fips
+      shell: bash
+      env:
+        CONTEXT: ${{ inputs.connector_path }}
+        DOCKERFILE: ${{ inputs.connector_path }}/Dockerfile_fips
+        PLATFORMS: linux/amd64
+        PUSH: ${{ inputs.push }}
+        # Pushed by digest only: the merge job tags it ("<tag>-fips") behind its
+        # staleness guard, so an older run can't overwrite a newer one.
+        PUSH_BY_DIGEST: ${{ inputs.push }}
+        PULL: "true"
+        TAGS: ${{ steps.fips-tags.outputs.tags }}
+        LABELS: ${{ steps.fips-oci-labels.outputs.labels }}
+        DIGEST_OUT: ${{ runner.temp }}/digest-${{ inputs.connector_name }}-fips
+      run: |
+        bash "${{ github.action_path }}/../../scripts/buildx_with_retry.sh"
+
+    - name: Export FIPS digest
+      if: inputs.fips == 'true' && inputs.platforms == 'linux/amd64' && inputs.push == 'true'
+      shell: bash
+      run: |
+        mkdir -p "${{ inputs.digests_dir }}"
+        DIGEST="$(cat "${{ runner.temp }}/digest-${{ inputs.connector_name }}-fips")"
+        if [ -z "$DIGEST" ]; then
+          echo "::error::FIPS image was pushed but no digest was recorded"
+          exit 1
+        fi
+        echo "$DIGEST" > "${{ inputs.digests_dir }}/${{ inputs.connector_name }}-fips"
+        echo "📋 FIPS digest: $DIGEST"

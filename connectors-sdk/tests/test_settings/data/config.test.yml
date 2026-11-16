@@ -1,0 +1,11 @@
+opencti:
+  url: http://localhost:8080
+  token: changeme
+
+connector:
+  id: connector-poc--uid
+  name: Test Connector
+  scope: scope1,scope2
+  log_level: debug
+  duration_period: PT5M
+            

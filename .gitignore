@@ -1,1 +1,34 @@
+.vscode
 .idea
+.diode
+__pycache__
+*.log
+*.iml
+test
+config.yml
+!.github/ISSUE_TEMPLATE/config.yml
+docker-compose-test.yml
+Pipfile*
+.DS_Store
+.venv*
+venv*
+venv_*
+.temp_venv
+black
+*.key
+*.crt
+.env
+.pytest_cache
+external-import/loaderinsightagency
+.cursor
+.coverage
+**/*coverage.xml
+**/junit.xml
+
+.mise/config.local.toml
+.mise/tasks/local/**
+*.egg-info
+
+# Connector version stamp, generated at build time by the CI (see
+# .github/actions/build-connector-image). Never committed.
+**/.connector_version.json

@@ -1,0 +1,26 @@
+{
+  "title": "Chronicle",
+  "slug": "chronicle",
+  "description": "The Chronicle connector streams OpenCTI threat intelligence data to Google Chronicle reference lists for threat detection and investigation purposes.",
+  "short_description": "Streams OpenCTI threat intelligence indicators to Google Chronicle (Google SecOps) for real-time threat detection and investigation within the SIEM platform.",
+  "logo": "stream/chronicle/__metadata__/logo.png",
+  "use_cases": [
+    "Detection & Response Enablement"
+  ],
+  "solution_categories": [
+    "SIEM & Security Analytics"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=5.12.13",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/stream/chronicle",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-chronicle",
+  "container_type": "STREAM"
+}

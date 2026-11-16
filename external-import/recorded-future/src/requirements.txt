@@ -1,0 +1,18 @@
+antlr4-python3-runtime
+datefinder
+idna
+pika
+pycti==7.261116.0
+pydantic==2.14.0
+pydantic-settings>=2.0
+python-dateutil
+pytz
+PyYAML
+regex
+simplejson
+six
+stix2
+stix2-patterns
+urllib3
+connectors-sdk @ git+https://github.com/OpenCTI-Platform/connectors.git@master#subdirectory=connectors-sdk
+

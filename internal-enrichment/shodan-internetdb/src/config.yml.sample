@@ -1,0 +1,14 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  # name: 'Shodan InternetDB' # Optional (default: 'Shodan InternetDB')
+  # scope: 'IPv4-Addr' # Optional (default: 'IPv4-Addr')
+  # auto: false # Optional (default: false)
+  # log_level: 'error' # Optional (default: 'error')
+  # max_tlp: 'TLP:WHITE' # Optional (default: 'TLP:WHITE')
+
+shodan:
+  # ssl_verify: true # Optional (default: true)

@@ -1,0 +1,9 @@
+opencti:
+  url: 'ChangeMe'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  name: 'ExportTTPsFileNavigator'
+  scope: 'application/vnd.mitre.navigator+json'
+  # log_level: 'error'

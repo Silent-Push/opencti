@@ -1,0 +1,26 @@
+{
+  "title": "NSFOCUS Threat Intelligence",
+  "slug": "nti",
+  "description": "The NSFOCUS Threat Intelligence (NTI) connector imports threat intelligence from the NSFOCUS Threat Intelligence feed into OpenCTI. NSFOCUS NTI provides indicators and threat data covering malicious IPs, domains, URLs, and file hashes linked to campaigns and adversary infrastructure.",
+  "short_description": "Imports threat indicators and intelligence from the NSFOCUS Threat Intelligence (NTI) feed into OpenCTI.",
+  "logo": "external-import/nti/__metadata__/logo.png",
+  "use_cases": [
+    "Adversary & Campaign Insights"
+  ],
+  "solution_categories": [
+    "Threat Intelligence Feed"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": false,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=6.8.0",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/nti",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-nti",
+  "container_type": "EXTERNAL_IMPORT"
+}

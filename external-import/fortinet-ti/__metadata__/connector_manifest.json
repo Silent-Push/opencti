@@ -1,0 +1,26 @@
+{
+  "title": "Fortinet Ti",
+  "slug": "fortinet-ti",
+  "description": "The Fortinet Threat Intelligence connector imports IOC data from the Fortinet Threat Intelligence database into OpenCTI. It creates Indicators (URL, Domain Name, IPv4) and their corresponding Observables, linked to a Fortinet organization identity.",
+  "short_description": "Imports URL, Domain, and IPv4 threat indicators and observables from the Fortinet Threat Intelligence database into OpenCTI.",
+  "logo": "external-import/fortinet-ti/__metadata__/logo.png",
+  "use_cases": [
+    "Infrastructure & Attack Surface Visibility"
+  ],
+  "solution_categories": [
+    "Threat Intelligence Feed"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=6.2.0",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/fortinet-ti",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-fortinet-ti",
+  "container_type": "EXTERNAL_IMPORT"
+}

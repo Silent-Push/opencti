@@ -1,0 +1,22 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  type: 'STREAM'
+  id: 'ChangeMe'
+  live_stream_id: 'ChangeMe' # ID of the live stream created in the OpenCTI UI
+  live_stream_listen_delete: true
+  live_stream_no_dependencies: false
+  name: 'StreamExporterConnector'
+  scope: 'stream-exporter' # Reserved
+  log_level: 'debug'
+
+minio:
+  endpoint: 'localhost'
+  port: 443
+  bucket: 'opencti-export'
+  folder: 'opencti-stream'
+  access_key: 'ChangeMe'
+  secret_key: 'ChangeMe'
+  secure: true

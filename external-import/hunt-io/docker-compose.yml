@@ -1,0 +1,17 @@
+services:
+  connector-hunt-io:
+    image: opencti/connector-hunt-io:latest
+    environment:
+      - OPENCTI_URL=http://localhost
+      - OPENCTI_TOKEN=ChangeMe
+      - CONNECTOR_ID=${CONNECTOR_ID}
+      - CONNECTOR_NAME=Hunt IO
+      - CONNECTOR_SCOPE=ipv4-addr,ipv6-addr,vulnerability,domain,url,StixFile
+      - CONNECTOR_LOG_LEVEL=error
+      - CONNECTOR_DURATION_PERIOD=PT24H
+
+      # Connector's custom execution parameters
+      - HUNT_IO_API_VERSION=${HUNT_IO_API_VERSION:-v2}
+      - HUNT_IO_API_BASE_URL=${CONNECTOR_HUNT_UI_API_BASE_URL}
+      - HUNT_IO_API_KEY=${CONNECTOR_HUNT_UI_API_KEY}
+    restart: always

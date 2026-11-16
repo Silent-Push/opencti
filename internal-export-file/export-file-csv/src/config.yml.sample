@@ -1,0 +1,13 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  # name: 'ExportFileCsv' # optional (default: 'ExportFileCsv')
+  # scope: 'text/csv' # optional (default: 'text/csv')
+  # log_level: 'error' # optional (default: 'error')
+  confidence_level: 100 # From 0 (Unknown) to 100 (Fully trusted)
+
+# export_file_csv:
+#   delimiter: ';' # optional (default: ';')

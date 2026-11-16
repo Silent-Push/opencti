@@ -1,0 +1,21 @@
+{
+  "_id": "breach-1",
+  "title": "Example breach",
+  "date": "2026-04-20T12:00:00Z",
+  "description": "Summary",
+  "relatedTTPs": [
+    {
+      "_id": "ttp-1",
+      "name": "Credential Access",
+      "TTPNumber": "T1003"
+    }
+  ],
+  "relatedMalware": [
+    {
+      "_id": "mw-1",
+      "name": "ExampleRAT (RAT)",
+      "malwareName": "ExampleRAT",
+      "malwareType": "RAT"
+    }
+  ]
+}

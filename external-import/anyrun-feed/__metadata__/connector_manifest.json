@@ -1,0 +1,26 @@
+{
+  "title": "ANY.RUN Threat Intelligence Feeds",
+  "slug": "anyrun-feed",
+  "description": "[ANY.RUN Threat Intelligence Feeds](https://any.run/threat-intelligence-feeds/?utm_source=opencti-marketplace&utm_medium=product-page&utm_campaign=feeds-integration-opencti&utm_term=250626&utm_content=linktofeedslanding) is a curated stream of high-fidelity network threat indicators derived from ongoing real-world investigations within [ANY.RUN's Interactive Sandbox](https://any.run/features/?utm_source=opencti-marketplace&utm_medium=product-page&utm_campaign=sb-integration-opencti&utm_term=250626&utm_content=linktosandboxlanding). Powered by the activity of 15,000 organizations, these feeds provide a constant flow of malicious indicators to ensure your proactive defenses are always informed about the latest active threats seen worldwide.  \n\n**Key Capabilities:**\n\n- **Benefit from Massive Community Intelligence:** Access a constant stream of malicious indicators (IPs, domains, and URLs) sourced from the active work of hundreds of thousands of security experts.\n- **Track Threats as They Emerge and Spread:** Stay ahead of the curve by monitoring how new attacks develop in real time, allowing your SOC to take defensive actions much earlier in the attack lifecycle.\n- **Strengthen Your Entire Security Stack:** Easily send high-quality data from OpenCTI to your other security tools, like SIEMs or EDRs, to improve detection across your whole organization.\n- **Simplify Proactive Security Management:** Automatically pull fresh indicators on a schedule to keep your dashboards and detection rules current, ensuring you never miss a newly active threat. ",
+  "short_description": "The ANY.RUN Threat Intelligence Feeds connector provides a real-time stream of high-quality network IOCs (IPs, domains, URLs) from a global community to proactively block emerging threats and malware.",
+  "logo": "external-import/anyrun-feed/__metadata__/logo.png",
+  "use_cases": [
+    "Infrastructure & Attack Surface Visibility"
+  ],
+  "solution_categories": [
+    "Threat Intelligence Feed"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=6.0.0",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/anyrun-feed",
+  "manager_supported": true,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-anyrun-feed",
+  "container_type": "EXTERNAL_IMPORT"
+}

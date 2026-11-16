@@ -1,0 +1,27 @@
+{
+  "title": "Webhook",
+  "slug": "webhook",
+  "description": "This connector allows organizations to relay events to other systems (SOAR etc ..) thought post messages",
+  "short_description": "Relays OpenCTI stream events to external systems via HTTP POST webhooks, enabling integration with SOAR platforms and custom automation pipelines.",
+  "logo": "stream/webhook/__metadata__/logo.png",
+  "use_cases": [
+    "Other"
+  ],
+  "solution_categories": [
+    "SOAR & Security Automation",
+    "Import, Export & Sharing"
+  ],
+  "license_type": "Free",
+  "contact": null,
+  "verified": true,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=6.2.0",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/stream/webhook",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-webhook",
+  "container_type": "STREAM"
+}

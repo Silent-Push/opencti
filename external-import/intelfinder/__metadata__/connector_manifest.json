@@ -1,0 +1,26 @@
+{
+  "title": "IntelFinder",
+  "slug": "intelfinder",
+  "description": "The IntelFinder connector integrates with the IntelFinder digital risk monitoring platform and imports its alerts into OpenCTI as Incidents. Applicable STIX entities (domains, IPs, credentials, URLs) are extracted from each alert and linked to the parent Incident, enabling analysts to track brand exposure, data leaks, and underground activity within OpenCTI.",
+  "short_description": "Imports IntelFinder digital risk alerts into OpenCTI as Incidents with linked STIX observables for brand exposure and underground monitoring.",
+  "logo": "external-import/intelfinder/__metadata__/logo.png",
+  "use_cases": [
+    "Brand, Digital Risk & Underground Exposure"
+  ],
+  "solution_categories": [
+    "Digital Risk Protection"
+  ],
+  "license_type": "Commercial",
+  "contact": null,
+  "verified": false,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 50,
+  "support_version": ">=5.12.14",
+  "subscription_link": "https://intelfinder.io",
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/intelfinder",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-intelfinder",
+  "container_type": "EXTERNAL_IMPORT"
+}

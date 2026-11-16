@@ -1,0 +1,26 @@
+{
+  "title": "CrowdSec",
+  "slug": "crowdsec",
+  "description": "Connector which enriches your knowledge by using CrowdSec's CTI API.",
+  "short_description": "Enriches IPv4 address observables in OpenCTI with CrowdSec CTI data, including reputation scores, attack categories, and geolocation from the CrowdSec community threat intelligence network.",
+  "logo": "internal-enrichment/crowdsec/__metadata__/logo.png",
+  "use_cases": [
+    "Detection & Response Enablement"
+  ],
+  "solution_categories": [
+    "Enrichment & Reputation"
+  ],
+  "license_type": "Free",
+  "contact": null,
+  "verified": false,
+  "last_verified_date": null,
+  "playbook_supported": false,
+  "max_confidence_level": 80,
+  "support_version": ">=5.6.1",
+  "subscription_link": null,
+  "source_code": "https://github.com/OpenCTI-Platform/connectors/tree/master/internal-enrichment/crowdsec",
+  "manager_supported": false,
+  "container_version": "rolling",
+  "container_image": "opencti/connector-crowdsec",
+  "container_type": "INTERNAL_ENRICHMENT"
+}

@@ -1,0 +1,18 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  # name: 'SOC Prime'
+  # scope: 'socprime'
+  # log_level: 'error'
+  # duration_period: 'PT1H'
+
+socprime:
+  api_key: 'ChangeMe'
+  content_list_name: 'ChangeMe'
+  # job_ids: 'ChangeMe'
+  # siem_type: ''
+  # indicator_siem_type: 'sigma'
+  # tlp_level: 'amber+strict'

@@ -1,0 +1,16 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  # name: 'Infoblox'
+  # scope: 'infoblox'
+  # log_level: 'error'
+  # duration_period: 'PT12H' # ISO 8601 duration (12 hours)
+
+infoblox:
+  api_key: 'ChangeMe'
+  # url: 'https://csp.infoblox.com/tide/api/data/threats'
+  # ioc_limit: '10000' # Limit of IOCs to import (for each IOC types)
+  # marking_definition: 'TLP:AMBER+STRICT'

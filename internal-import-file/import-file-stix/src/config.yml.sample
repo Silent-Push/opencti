@@ -1,0 +1,11 @@
+opencti:
+  url: 'http://localhost'
+  token: 'ChangeMe'
+
+connector:
+  id: 'ChangeMe'
+  name: 'ImportFileStix'
+  validate_before_import: true # Validate any bundle before import
+  scope: 'application/json,text/xml'
+  auto: false # Enable/disable auto-import of file
+  log_level: 'info'
